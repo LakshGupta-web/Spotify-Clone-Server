@@ -1,6 +1,8 @@
 if (process.env.NODE_ENV !== "production") {
 	require("dotenv").config();
 }
+
+
 const client_id = process.env.CLIENT_ID;
 const client_secret = process.env.CLIENT_SECRET;
 
@@ -24,14 +26,14 @@ var corsOptions = {
 	credentials: true,
 };
 
-app.use(function (req, res, next) {
-	res.header("Access-Control-Allow-Origin", req.headers.origin);
-	res.header(
-		"Access-Control-Allow-Headers",
-		"Origin, X-Requested-With, Content-Type, Accept"
-	);
-	next();
-});
+// app.use(function (req, res, next) {
+// 	res.header("Access-Control-Allow-Origin", req.headers.origin);
+// 	res.header(
+// 		"Access-Control-Allow-Headers",
+// 		"Origin, X-Requested-With, Content-Type, Accept"
+// 	);
+// 	next();
+// });
 
 app.use(cors(corsOptions));
 app.use(cookieParser());
@@ -42,11 +44,18 @@ const redirect_uri = process.env.RE_URI;
 const front_end_uri = process.env.FRONT_URI;
 
 const stateKey = "spotify_auth_state";
-const refreshKey = "refresh_key";
+const refreshKey = "refresh_token";
+
+// const cookieOption = {
+// 	// Comment out the following 2 lines while in development for the authoriazation flow to work properly
+// 	// sameSite:'None',
+// 	// secure: true
+// };
+
 const cookieOption = {
-	// Comment out the following 2 lines while in development for the authoriazation flow to work properly
-	// sameSite:'None',
-	// secure: true
+	httpOnly: true,
+	sameSite: "lax",
+	secure: false,
 };
 
 const scope =
@@ -133,7 +142,7 @@ app.get("/callback", function (req, res) {
 
 				// Redirecting to front end with access and refresh token as hash params
 				res.redirect(
-					front_end_uri + "/#" + qs.stringify({ access_token, refresh_token })
+					front_end_uri + "/#" + qs.stringify({ access_token }) // removed refresh_token
 				);
 			} else {
 				res.redirect(
@@ -150,7 +159,7 @@ app.get("/callback", function (req, res) {
 });
 
 app.get("/refresh_token", (req, res) => {
-	const refresh_key = req.cookies.refresh_key;
+	const refresh_token = req.cookies.refresh_token;
 
 	var authOptions = {
 		url: "https://accounts.spotify.com/api/token",
@@ -161,7 +170,7 @@ app.get("/refresh_token", (req, res) => {
 		},
 		form: {
 			grant_type: "refresh_token",
-			refresh_token: refresh_key,
+			refresh_token: refresh_token,
 		},
 		json: true,
 	};
