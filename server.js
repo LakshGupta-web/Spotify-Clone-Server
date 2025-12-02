@@ -48,8 +48,9 @@ const refreshKey = "refresh_token";
 
 const cookieOption = {
 	// Comment out the following 2 lines while in development for the authoriazation flow to work properly
-	// sameSite:'None',
-	// secure: true
+	sameSite:'None',
+	secure: true,
+	httponly: true
 };
 
 // const cookieOption = {
